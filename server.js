@@ -9,6 +9,7 @@ const { connectDB, closeDB } = require("./config/db");
 const { sendError } = require("./config/utils");
 const routes = require("./routes/routes");
 const analytics = require("./routes/analytics");
+const importer = require("./routes/import");
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -18,6 +19,8 @@ app.use(helmet());
 app.use(cors({
     origin: (process.env.CORS_ORIGIN || "http://localhost:5500,http://127.0.0.1:5500").split(",").map(s => s.trim())
 }));
+// data import needs a bigger body limit, so it is mounted before the global 1 MB parser
+app.use("/api/import", express.json({ limit: "40mb" }), importer);
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));
 

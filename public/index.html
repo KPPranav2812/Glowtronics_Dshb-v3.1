@@ -1,391 +1,119 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sales Analytics · Glowtronics</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Performance Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/analytics.css">
 </head>
 <body>
-<div class="app">
 
-<!-- ════════════════════════ SIDEBAR -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <div class="brand-mark">G</div>
-    <div class="brand-text">
-      <span class="brand-name">Glowtronics</span>
-      <span class="brand-sub">Sales Intelligence</span>
-    </div>
+<header class="banner">
+  <div class="banner-l">
+    <h1>Sales Performance Dashboard</h1>
+    <p id="scope">Loading…</p>
   </div>
-
-  <nav class="sidenav">
-    <div class="nav-group">
-      <span class="nav-label">Core</span>
-      <a class="nav-item active" href="#overview" data-section="overview"><span class="nav-icon">◈</span>Overview</a>
-    </div>
-    <div class="nav-group">
-      <span class="nav-label">Analytics</span>
-      <a class="nav-item" href="#analytics" data-section="analytics"><span class="nav-icon">◉</span>Sales &amp; Markets</a>
-      <a class="nav-item" href="#customers" data-section="customers"><span class="nav-icon">◎</span>Customers</a>
-      <a class="nav-item" href="#products"  data-section="products"><span class="nav-icon">◇</span>Products</a>
-    </div>
-    <div class="nav-group">
-      <span class="nav-label">Deep Dive</span>
-      <a class="nav-item" href="#insights" data-section="insights"><span class="nav-icon">⬡</span>Product Insights</a>
-    </div>
-    <div class="nav-group">
-      <span class="nav-label">Advanced Analytics</span>
-      <a class="nav-item" href="#" data-view="smart"><span class="nav-icon">✦</span>Smart Insights<kbd class="xa-kbd">1</kbd></a>
-      <a class="nav-item" href="#" data-view="matrix"><span class="nav-icon">▦</span>ABC-XYZ Matrix<kbd class="xa-kbd">2</kbd></a>
-      <a class="nav-item" href="#" data-view="pareto"><span class="nav-icon">◔</span>Pareto 80/20<kbd class="xa-kbd">3</kbd></a>
-      <a class="nav-item" href="#" data-view="c360"><span class="nav-icon">♛</span>Customer 360<kbd class="xa-kbd">4</kbd></a>
-      <a class="nav-item" href="#" data-view="demand"><span class="nav-icon">⚡</span>Demand &amp; Velocity<kbd class="xa-kbd">5</kbd></a>
-      <a class="nav-item" href="#" data-view="explorer"><span class="nav-icon">⌕</span>Drill-down Explorer<kbd class="xa-kbd">6</kbd></a>
-    </div>
-    <div class="nav-group coming-soon-group">
-      <span class="nav-label">Coming Soon</span>
-      <a class="nav-item disabled" tabindex="-1"><span class="nav-icon">◌</span>Forecasting<span class="cs-badge">Soon</span></a>
-      <a class="nav-item disabled" tabindex="-1"><span class="nav-icon">◌</span>Inventory<span class="cs-badge">Soon</span></a>
-      <a class="nav-item disabled" tabindex="-1"><span class="nav-icon">◌</span>Profitability<span class="cs-badge">Soon</span></a>
-      <a class="nav-item disabled" tabindex="-1"><span class="nav-icon">◌</span>GST Reports<span class="cs-badge">Soon</span></a>
-    </div>
-  </nav>
-
-  <div class="sidebar-footer">
-    <div class="api-status">
-      <span class="api-dot" id="dot"></span>
-      <div><span class="api-label">API</span><span class="api-val" id="apiStatus">Checking…</span></div>
-    </div>
-    <span id="updated" class="last-updated">—</span>
+  <div class="banner-r">
+    <span class="units">Amount in INR Lakhs (1 Lakh = 100,000) &nbsp;|&nbsp; Quantity in thousands (K)</span>
+    <span class="status" id="status"><i></i><b>Connecting…</b></span>
+    <button id="theme" class="icon-btn" title="Light / dark (T)" aria-label="Toggle light or dark theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
   </div>
-</aside>
+</header>
 
-<!-- ════════════════════════ MAIN -->
-<main class="main">
-  <header class="topbar">
-    <button id="menu" class="topbar-btn" aria-label="Menu">☰</button>
-    <div class="topbar-center" id="pageTitle">Overview</div>
-    <div class="topbar-right">
-      <button class="xa-search-btn" id="xaSearchBtn" title="Search &amp; jump (Ctrl+K)"><span class="xa-search-ico">⌕</span><span class="xa-search-label">Search…</span><kbd class="xa-kbd">Ctrl K</kbd></button>
-      <button class="topbar-btn" id="xaHelpBtn" title="Keyboard shortcuts (?)">?</button>
-      <!-- Theme toggle -->
-      <div class="theme-switch-wrap" title="Toggle light / dark">
-        <span class="theme-switch-label" id="themeLabel">Dark</span>
-        <button class="theme-switch" id="themeToggle" role="switch" aria-checked="true" aria-label="Toggle theme">
-          <span class="theme-track"><span class="theme-thumb"></span></span>
-        </button>
-      </div>
+<div class="page">
 
-      <!-- Export button -->
-      <button class="topbar-btn export-btn" id="exportBtn" title="Export data">
-        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M7.5 1v9M4 7l3.5 3.5L11 7M2 13h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-
-      <!-- Profile avatar -->
-      <div class="profile-wrap" id="profileWrap">
-        <button class="profile-btn" id="profileBtn" aria-label="Profile">
-          <div class="avatar">P</div>
-        </button>
-        <div class="profile-dropdown" id="profileDropdown">
-          <div class="profile-header">
-            <div class="avatar avatar-lg">P</div>
-            <div>
-              <div class="profile-name">Pranav</div>
-              <div class="profile-role">Administrator</div>
-            </div>
-          </div>
-          <div class="profile-divider"></div>
-          <div class="profile-menu">
-            <a class="profile-item disabled-item" href="#">⚙ Settings <span class="cs-badge">Soon</span></a>
-            <a class="profile-item disabled-item" href="#">🔒 Change Password <span class="cs-badge">Soon</span></a>
-            <a class="profile-item disabled-item" href="#">👥 Manage Users <span class="cs-badge">Soon</span></a>
-          </div>
-          <div class="profile-divider"></div>
-          <div class="profile-footer">Login system coming soon</div>
-        </div>
-      </div>
-
-      <button id="refresh" class="topbar-btn" title="Refresh">↻</button>
-    </div>
-  </header>
-
-  <div class="content">
-
-    <!-- ── Controls bar ── -->
-    <div class="controls-bar">
-      <div class="timeline-strip">
-        <span class="tl-label">Range</span>
-        <div class="preset-group" id="globalPresets">
-          <button class="preset" data-days="7">7D</button>
-          <button class="preset" data-days="30">30D</button>
-          <button class="preset" data-days="90">3M</button>
-          <button class="preset" data-days="365">1Y</button>
-          <button class="preset active" data-days="all">All</button>
-        </div>
-        <div class="date-pair">
-          <input type="date" id="dateFrom" class="date-input" title="From">
-          <span class="date-sep">→</span>
-          <input type="date" id="dateTo" class="date-input" title="To">
-        </div>
-      </div>
-      <div class="filter-row">
-        <select id="fy"     class="fsel"><option value="">All fiscal years</option><option>2024-25</option><option>2025-26</option></select>
-        <select id="area"   class="fsel"><option value="">All sales areas</option><option>Medical</option><option>Non-Medical</option><option>Job Work</option><option>Others</option><option>Scrap</option></select>
-        <select id="type"   class="fsel"><option value="">All sales types</option><option>Product</option><option>Others</option><option>Scrap</option></select>
-        <select id="sector" class="fsel"><option value="">All sectors</option></select>
-        <button id="apply" class="btn-primary">Apply</button>
-        <button id="reset" class="btn-ghost">Reset</button>
+  <aside class="rail" aria-label="Filters">
+    <div class="rail-block">
+      <h2>Sales type</h2>
+      <div class="stack" id="typeBtns">
+        <button class="pill on" data-type="both">Both</button>
+        <button class="pill" data-type="domestic">Domestic</button>
+        <button class="pill" data-type="export">Export</button>
       </div>
     </div>
 
-    <div class="view" id="view-dashboard">
-    <!-- ════ OVERVIEW ════ -->
-    <section class="page-section" id="overview">
-      <div class="section-head">
-        <div><div class="eyebrow">Overview</div><h2 class="section-title">Executive Snapshot</h2></div>
-        <span class="live-badge">● Live</span>
+    <div class="rail-block">
+      <h2>Financial year
+        <span class="rail-links"><button class="link" id="fyAll">All</button><button class="link" id="fyLatest">Latest 3</button></span>
+      </h2>
+      <div class="stack" id="fyBtns"></div>
+    </div>
+
+    <div class="rail-block">
+      <h2>View</h2>
+      <div class="stack" id="viewBtns">
+        <button class="pill on" data-view="overview">Overview</button>
+        <button class="pill" data-view="products">Products</button>
+        <button class="pill" data-view="customers">Customers</button>
       </div>
-      <div class="kpi-grid">
-        <div class="kpi-card accent-indigo"><div class="kpi-top"><span class="kpi-label">Total Sales</span><span class="kpi-icon">₹</span></div><div class="kpi-value" id="salesTotal">—</div><div class="kpi-sub">Selected scope</div></div>
-        <div class="kpi-card accent-sky"><div class="kpi-top"><span class="kpi-label">Export Sales</span><span class="kpi-icon">✈</span></div><div class="kpi-value" id="export">—</div><div class="kpi-sub" id="exportPct">of total</div></div>
-        <div class="kpi-card accent-emerald"><div class="kpi-top"><span class="kpi-label">Domestic Sales</span><span class="kpi-icon">⌂</span></div><div class="kpi-value" id="domestic">—</div><div class="kpi-sub" id="domesticPct">of total</div></div>
-        <div class="kpi-card accent-amber"><div class="kpi-top"><span class="kpi-label">Transactions</span><span class="kpi-icon">#</span></div><div class="kpi-value mono" id="transactions">—</div><div class="kpi-sub">Transaction lines</div></div>
-        <div class="kpi-card accent-violet"><div class="kpi-top"><span class="kpi-label">Customers</span><span class="kpi-icon">◎</span></div><div class="kpi-value mono" id="kpiCustomers">—</div><div class="kpi-sub">Unique active</div></div>
-        <div class="kpi-card accent-rose"><div class="kpi-top"><span class="kpi-label">Products</span><span class="kpi-icon">◇</span></div><div class="kpi-value mono" id="kpiProducts">—</div><div class="kpi-sub">Unique active</div></div>
+    </div>
+
+    <div class="rail-block">
+      <h2>Add new data</h2>
+      <div class="drop" id="dropZone" tabindex="0" role="button" aria-label="Add new sales data from an Excel or CSV file">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b>Drop Excel / CSV here</b><span>or click to browse</span>
       </div>
-      <div class="chart-row">
-        <div class="card chart-card span2">
-          <div class="card-head"><div><div class="eyebrow">Trend</div><div class="card-title">Sales over time</div></div><select id="granularity" class="fsel small"><option value="month">Monthly</option><option value="quarter">Quarterly</option><option value="year">Yearly</option></select></div>
-          <div class="canvas-wrap h300"><canvas id="trend"></canvas></div>
+      <button class="link" id="histBtn">Import history</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="previewBar" class="pbar hidden"></div>
+    <div id="msg" class="msg hidden" role="alert"></div>
+
+    <!-- ───────────── OVERVIEW ───────────── -->
+    <section id="v-overview" class="view">
+      <div class="kpis" id="ovKpis"></div>
+
+      <div class="grid2">
+        <article class="card">
+          <div class="card-h">
+            <h3 id="ovTitle">Overall YoY sales growth (INR Lakhs)</h3>
+            <div class="seg" id="ovMetric"><button class="on" data-m="sales">Sales</button><button data-m="qty">Quantity</button></div>
+          </div>
+          <div class="chart"><canvas id="ovChart"></canvas></div>
+        </article>
+
+        <article class="card">
+          <div class="card-h"><h3>Top 10 customers (INR Lakhs)</h3></div>
+          <ol class="top10" id="top10"></ol>
+          <p class="hint">Click a customer to open it in the Customers view.</p>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-h">
+          <h3>Year-over-year summary</h3>
+          <div class="exp"><button class="link" data-exp="ov|csv">CSV</button><button class="link" data-exp="ov|xls">Excel</button></div>
         </div>
-        <div class="card chart-card">
-          <div class="card-head"><div><div class="eyebrow">Market Mix</div><div class="card-title">Domestic vs Export</div></div></div>
-          <div class="donut-wrap"><canvas id="market"></canvas><div class="donut-center"><span class="donut-val" id="marketTotal">—</span><span class="donut-label">Total</span></div></div>
-          <div class="legend" id="legend"></div>
-        </div>
-      </div>
+        <div class="tbl-wrap" id="ovTable"></div>
+      </article>
     </section>
 
-    <!-- ════ ANALYTICS ════ -->
-    <section class="page-section" id="analytics">
-      <div class="section-head">
-        <div><div class="eyebrow">Analytics</div><h2 class="section-title">Sales &amp; Markets</h2></div>
-        <span class="section-sub">Deep metrics across all dimensions</span>
-      </div>
-      <div class="kpi-grid kpi-grid-4">
-        <div class="kpi-card accent-indigo"><div class="kpi-top"><span class="kpi-label">Total Revenue</span><span class="kpi-icon">₹</span></div><div class="kpi-value" id="aSalesTotal">—</div><div class="kpi-sub">All channels</div></div>
-        <div class="kpi-card accent-emerald"><div class="kpi-top"><span class="kpi-label">Invoices</span><span class="kpi-icon">◈</span></div><div class="kpi-value mono" id="aInvoices">—</div><div class="kpi-sub">Unique invoices</div></div>
-        <div class="kpi-card accent-sky"><div class="kpi-top"><span class="kpi-label">Avg per Transaction</span><span class="kpi-icon">≈</span></div><div class="kpi-value" id="aAvgTx">—</div><div class="kpi-sub">Revenue per line</div></div>
-        <div class="kpi-card accent-amber"><div class="kpi-top"><span class="kpi-label">Total Quantity</span><span class="kpi-icon">⬡</span></div><div class="kpi-value mono" id="aQty">—</div><div class="kpi-sub">Units sold</div></div>
-      </div>
-      <div class="chart-row">
-        <div class="card chart-card"><div class="card-head"><div><div class="eyebrow">Sector</div><div class="card-title">Sales by sector</div></div></div><div class="canvas-wrap h340"><canvas id="sectorChart"></canvas></div></div>
-        <div class="card chart-card"><div class="card-head"><div><div class="eyebrow">Sales Area</div><div class="card-title">Sales by area</div></div></div><div class="canvas-wrap h340"><canvas id="areaChart"></canvas></div></div>
-      </div>
-      <div class="chart-row">
-        <div class="card chart-card">
-          <div class="card-head"><div><div class="eyebrow">Mix</div><div class="card-title">Sales by type</div></div></div>
-          <div class="donut-wrap"><canvas id="typeChart"></canvas><div class="donut-center"><span class="donut-val" id="typeTotal">—</span><span class="donut-label">Total</span></div></div>
-          <div class="legend" id="typeLegend"></div>
-        </div>
-        <div class="card chart-card span2"><div class="card-head"><div><div class="eyebrow">Year-over-Year</div><div class="card-title">Current vs previous by sector</div></div></div><div class="canvas-wrap h340"><canvas id="yoyChart"></canvas></div></div>
-      </div>
-      <div class="card table-card">
-        <div class="card-head"><div><div class="eyebrow">YoY Growth</div><div class="card-title">Sector growth table</div></div><span class="badge">FY comparison</span></div>
-        <div class="scroll"><table><thead><tr><th>Sector</th><th>Fiscal Year</th><th>Sales</th><th>Previous</th><th>YoY Growth</th></tr></thead><tbody id="yoyTable"></tbody></table></div>
-      </div>
-    </section>
+    <!-- ───────────── PRODUCTS / CUSTOMERS (built by app.js) ───────────── -->
+    <section id="v-products" class="view hidden"></section>
+    <section id="v-customers" class="view hidden"></section>
 
-    <!-- ════ CUSTOMERS ════ -->
-    <section class="page-section" id="customers">
-      <div class="section-head">
-        <div><div class="eyebrow">Customers</div><h2 class="section-title">Customer Concentration</h2></div>
-        <span class="section-sub">Top accounts by revenue</span>
-      </div>
-      <div class="chart-row">
-        <div class="card chart-card span2"><div class="card-head"><div><div class="eyebrow">Ranking</div><div class="card-title">Top customers by sales</div></div></div><div class="canvas-wrap h340"><canvas id="customerBarChart"></canvas></div></div>
-        <div class="card chart-card">
-          <div class="card-head"><div><div class="eyebrow">Concentration</div><div class="card-title">Top 5 vs rest</div></div></div>
-          <div class="donut-wrap"><canvas id="customerConcChart"></canvas><div class="donut-center"><span class="donut-val" id="customerConcTotal">—</span><span class="donut-label">Total</span></div></div>
-          <div class="legend" id="customerConcLegend"></div>
-        </div>
-      </div>
-      <div class="card table-card">
-        <div class="card-head"><div><div class="eyebrow">Directory</div><div class="card-title">Top 10 customers</div></div></div>
-        <div class="scroll"><table><thead><tr><th>#</th><th>Customer</th><th>Revenue</th><th>Transactions</th><th>Products</th><th>Share</th><th>Bar</th></tr></thead><tbody id="customerTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <!-- ════ PRODUCTS ════ -->
-    <section class="page-section" id="products">
-      <div class="section-head">
-        <div><div class="eyebrow">Products</div><h2 class="section-title">Product Performance</h2></div>
-        <span class="section-sub">Top products by sales</span>
-      </div>
-      <div class="chart-row">
-        <div class="card chart-card span2"><div class="card-head"><div><div class="eyebrow">Ranking</div><div class="card-title">Top products by sales</div></div></div><div class="canvas-wrap h340"><canvas id="productBarChart"></canvas></div></div>
-        <div class="card chart-card">
-          <div class="card-head"><div><div class="eyebrow">Concentration</div><div class="card-title">Top 5 vs rest</div></div></div>
-          <div class="donut-wrap"><canvas id="productConcChart"></canvas><div class="donut-center"><span class="donut-val" id="productConcTotal">—</span><span class="donut-label">Total</span></div></div>
-          <div class="legend" id="productConcLegend"></div>
-        </div>
-      </div>
-      <div class="card table-card">
-        <div class="card-head"><div><div class="eyebrow">Catalogue</div><div class="card-title">Top 10 products</div></div></div>
-        <div class="scroll"><table><thead><tr><th>#</th><th>Product</th><th>Sales</th><th>Quantity</th><th>Customers</th><th>Transactions</th></tr></thead><tbody id="productTable"></tbody></table></div>
-      </div>
-    </section>
-
-    <!-- ════ PRODUCT INSIGHTS ════ -->
-    <section class="page-section" id="insights">
-      <div class="section-head">
-        <div><div class="eyebrow">Deep Dive</div><h2 class="section-title">Product Insights</h2></div>
-        <span class="section-sub">Compare up to 5 products — sales value &amp; quantity</span>
-      </div>
-
-      <div class="insights-controls card">
-        <div class="insights-timeline">
-          <span class="tl-label">Period</span>
-          <div class="preset-group" id="insightPresets">
-            <button class="preset" data-insight-days="7">7D</button>
-            <button class="preset" data-insight-days="30">30D</button>
-            <button class="preset" data-insight-days="90">3M</button>
-            <button class="preset" data-insight-days="365">1Y</button>
-            <button class="preset active" data-insight-days="all">All</button>
-          </div>
-          <div class="date-pair">
-            <input type="date" id="insightFrom" class="date-input" title="From">
-            <span class="date-sep">→</span>
-            <input type="date" id="insightTo" class="date-input" title="To">
-          </div>
-        </div>
-        <div class="multi-product-wrap">
-          <div class="product-search-row">
-            <div class="product-search-input-wrap">
-              <span class="search-icon">⌕</span>
-              <input type="text" id="productSearch" list="productOptions" placeholder="Search and add a product…" autocomplete="off" class="product-input">
-              <datalist id="productOptions"></datalist>
-            </div>
-            <button id="addProductBtn" class="btn-primary" disabled>+ Add</button>
-          </div>
-          <div id="selectedTags" class="selected-tags"></div>
-          <p class="tag-hint">Add up to 5 products. Their trends appear in the same chart.</p>
-        </div>
-      </div>
-
-      <div id="productEmpty" class="empty-state">
-        <div class="empty-icon">◇</div>
-        <p>Add at least one product to explore its performance.</p>
-        <small>Set a date range to compare against the previous equivalent period.</small>
-      </div>
-
-      <div id="productResult" class="hidden">
-        <div id="productKpiRows"></div>
-
-        <!-- Sales value trend -->
-        <div class="card chart-card" style="margin-bottom:14px">
-          <div class="card-head">
-            <div><div class="eyebrow">Sales Value Trend</div><div class="card-title" id="compChartTitle">—</div></div>
-          </div>
-          <div class="canvas-wrap h320"><canvas id="compChart"></canvas></div>
-        </div>
-
-        <!-- Quantity trend (new) -->
-        <div class="card chart-card" style="margin-bottom:14px">
-          <div class="card-head">
-            <div><div class="eyebrow">Quantity Trend</div><div class="card-title" id="qtyChartTitle">Units sold over time</div></div>
-          </div>
-          <div class="canvas-wrap h280"><canvas id="qtyChart"></canvas></div>
-        </div>
-
-        <!-- Previous vs current (shown only when date range is set) -->
-        <div id="prevCompareWrap" class="card chart-card hidden" style="margin-bottom:14px">
-          <div class="card-head"><div><div class="eyebrow">Period Comparison</div><div class="card-title">This period vs previous (all products)</div></div></div>
-          <div class="canvas-wrap h280"><canvas id="prevCompareChart"></canvas></div>
-        </div>
-      </div>
-    </section>
-
-    </div><!-- /view-dashboard -->
-
-    <footer class="footer">
-      Glowtronics Sales Intelligence
-      <span>Data → EDA → MongoDB → API → Dashboard</span>
+    <footer class="foot">
+      YoY growth compares each period with the same period of the previous year, using the complete data.
+      Shortcuts: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views · <kbd>T</kbd> theme · <kbd>/</kbd> search
     </footer>
-  </div>
-</main>
-</div><!-- /app -->
-
-<!-- ════════════════════════ EXPORT MODAL -->
-<div class="modal-overlay hidden" id="exportModal">
-  <div class="modal">
-    <div class="modal-head">
-      <div>
-        <div class="eyebrow">Export</div>
-        <h3 class="modal-title">Download Data</h3>
-      </div>
-      <button class="modal-close" id="exportClose">×</button>
-    </div>
-
-    <div class="modal-section">
-      <div class="modal-label">Dataset</div>
-      <div class="export-option-group">
-        <label class="export-option"><input type="radio" name="exportDs" value="sales_trend" checked> Sales Trend</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="customers"> Top Customers</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="products"> Top Products</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="yoy"> YoY by Sector</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="sector"> Sales by Sector</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="area"> Sales by Area</label>
-        <label class="export-option"><input type="radio" name="exportDs" value="domestic_export"> Domestic vs Export</label>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <div class="modal-label">Granularity <span class="modal-hint">(for Sales Trend)</span></div>
-      <div class="export-option-group">
-        <label class="export-option"><input type="radio" name="exportGran" value="month" checked> Monthly</label>
-        <label class="export-option"><input type="radio" name="exportGran" value="quarter"> Quarterly</label>
-        <label class="export-option"><input type="radio" name="exportGran" value="year"> Yearly</label>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <div class="modal-label">Scope <span class="modal-hint">(uses current filters + date range)</span></div>
-      <div class="export-scope-row">
-        <div class="scope-pill" id="exportScopeSummary">All data</div>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <div class="modal-label">Format</div>
-      <div class="export-option-group">
-        <label class="export-option"><input type="radio" name="exportFmt" value="csv" checked> CSV</label>
-        <label class="export-option"><input type="radio" name="exportFmt" value="excel"> Excel (.xlsx)</label>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn-ghost" id="exportCancel">Cancel</button>
-      <button class="btn-primary" id="exportConfirm">⬇ Download</button>
-    </div>
-  </div>
+  </main>
 </div>
 
 <div id="toast" class="toast"></div>
+<input type="file" id="fileIn" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+<div id="dropOverlay" class="dropov hidden"><div>Drop your Excel / CSV file to add new sales data</div></div>
+<div id="modal" class="modal-ov hidden"><div class="modal" id="modalBox" role="dialog" aria-modal="true"></div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/app.js"></script>
-<script src="js/analytics/xa-core.js"></script>
-<script src="js/analytics/xa-ui.js"></script>
-<script src="js/analytics/xa-views1.js"></script>
-<script src="js/analytics/xa-views2.js"></script>
-<script src="js/analytics/xa-views3.js"></script>
-<script src="js/analytics/xa-drawer.js"></script>
-<script src="js/analytics/xa-boot.js"></script>
+<script src="js/import.js"></script>
 </body>
 </html>
