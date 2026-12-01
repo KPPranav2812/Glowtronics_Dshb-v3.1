@@ -217,7 +217,7 @@
         S.rows.forEach((r, i) => {
             if (skip.has(i)) return;
             const p = A.prodIds[key(r.product)], c = A.custIds[key(r.customer)];
-            out.push({ y: +r.date.slice(0, 4), m: +r.date.slice(5, 7), pid: p.id, pname: p.name, cid: c.id, cname: c.name, qty: r.qty, amt: r.amount, voucher: r.voucher });
+            out.push({ y: +r.date.slice(0, 4), m: +r.date.slice(5, 7), pid: p.id, pname: p.name, cid: c.id, cname: c.name, area: p.area || "Others", qty: r.qty, amt: r.amount, voucher: r.voucher });
         });
         return out;
     }

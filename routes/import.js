@@ -46,10 +46,12 @@ async function analyse(rows, withMeta = false) {
     if (rows.length > MAX_ROWS) throw fail(`Too many rows (${rows.length}). The limit is ${MAX_ROWS}.`);
 
     const T = getDB().collection("transactions");
-    const [pm, cm] = await Promise.all([
+    const [pm, cm, am] = await Promise.all([
         T.aggregate([{ $group: { _id: "$item_id", name: { $last: "$product_name" } } }]).toArray(),
-        T.aggregate([{ $group: { _id: "$customer_id", name: { $last: "$customer_name" } } }]).toArray()
+        T.aggregate([{ $group: { _id: "$customer_id", name: { $last: "$customer_name" } } }]).toArray(),
+        T.aggregate([{ $group: { _id: "$item_id", v: { $last: "$sales_area" } } }]).toArray()
     ]);
+    const areaOf = new Map(am.map(x => [x._id, x.v]));
     const known = (list) => {
         const byName = new Map(), nameOf = new Map(); let max = 0;
         for (const x of list) {
@@ -70,7 +72,7 @@ async function analyse(rows, withMeta = false) {
         let id = Number.isFinite(explicit) ? explicit : K.byName.get(key), isNew = false;
         if (id == null) { id = kind === "prod" ? nextP++ : nextC++; isNew = true; }
         else if (!K.nameOf.has(id)) isNew = true;
-        return (out[key] = { id, name: K.nameOf.get(id) || String(name).trim().replace(/\s+/g, " "), isNew });
+        return (out[key] = { id, name: K.nameOf.get(id) || String(name).trim().replace(/\s+/g, " "), isNew, ...(kind === "prod" ? { area: areaOf.get(id) || "Others" } : {}) });
     };
 
     const invalid = [], valid = [];
@@ -113,11 +115,8 @@ async function analyse(rows, withMeta = false) {
 
     const out = { summary, prodIds: used.prod, custIds: used.cust, dup: [...dup], invalid: invalid.slice(0, 200), insert };
     if (withMeta && insert.length) {                         // sector / sales area of known customers and products, reused for new lines
-        const [sm, am] = await Promise.all([
-            T.aggregate([{ $group: { _id: "$customer_id", v: { $last: "$sector" } } }]).toArray(),
-            T.aggregate([{ $group: { _id: "$item_id", v: { $last: "$sales_area" } } }]).toArray()
-        ]);
-        out.sector = new Map(sm.map(x => [x._id, x.v])); out.area = new Map(am.map(x => [x._id, x.v]));
+        const sm = await T.aggregate([{ $group: { _id: "$customer_id", v: { $last: "$sector" } } }]).toArray();
+        out.sector = new Map(sm.map(x => [x._id, x.v])); out.area = areaOf;
     }
     return out;
 }

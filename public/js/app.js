@@ -13,13 +13,16 @@
 
     const KINDS = {
         products:  { one: "product",  many: "products",  One: "Product",  Many: "Products" },
-        customers: { one: "customer", many: "customers", One: "Customer", Many: "Customers" }
+        customers: { one: "customer", many: "customers", One: "Customer", Many: "Customers" },
+        areas:     { one: "sales area", many: "sales areas", One: "Sales area", Many: "Sales areas" }
     };
     const st = {
         type: "both", view: "overview", ovMetric: "sales", lines: null, fys: new Set(),
         products:  { sel: new Set(), q: "", gran: "year", basis: "FY" },
-        customers: { sel: new Set(), q: "", gran: "year", basis: "FY" }
+        customers: { sel: new Set(), q: "", gran: "year", basis: "FY" },
+        areas:     { sel: new Set(), q: "", gran: "year", basis: "FY" }
     };
+    const VIEWS = ["overview", "products", "customers", "areas"];
     let D = null, vis = [];
     const exporters = {};
 
@@ -84,6 +87,12 @@
         $("top10").innerHTML = top.map((x, i) => `<li data-id="${esc(x.c.id)}" tabindex="0" title="Open ${esc(x.c.name)}">
             <span class="rk">${i + 1}</span><span class="nm">${esc(x.c.name)}</span>
             <span class="bar"><i style="width:${(x.v / max * 100).toFixed(1)}%"></i></span><span class="vl">${fmtL(x.v)}</span></li>`).join("") || `<li class="none">No customer sales in the selected years.</li>`;
+
+        const ar = D.areas.map(a => ({ a, v: Data.visSum(a, vis, "ms") })).filter(x => x.v > 0).sort((x, y) => y.v - x.v);
+        const arTot = sum(ar.map(x => x.v)), arMax = ar.length ? ar[0].v : 1;
+        $("ovAreas").innerHTML = ar.map((x, i) => `<li data-id="${esc(x.a.id)}" tabindex="0" title="${esc(x.a.name)} — ${(x.v / arTot * 100).toFixed(1)}% of sales">
+            <span class="rk">${i + 1}</span><span class="nm">${esc(x.a.name)}</span>
+            <span class="bar"><i style="width:${(x.v / arMax * 100).toFixed(1)}%"></i></span><span class="vl">${fmtL(x.v)}</span></li>`).join("") || `<li class="none">No sales area data in the selected years.</li>`;
 
         $("ovTable").innerHTML = Viz.table(
             [{ t: "Financial year" }, { t: "Sales (Lakhs)", num: 1 }, { t: "YoY growth", num: 1 }, { t: "Quantity (K)", num: 1 }, { t: "Qty YoY growth", num: 1 }],
@@ -156,7 +165,7 @@
         ].join("");
 
         const head0 = s.gran === "year" ? (s.basis === "FY" ? "Financial year" : "Calendar year") : s.gran === "quarter" ? "Quarter" : "Month";
-        $(`${kind}TblTitle`).textContent = `${K.One} sales by ${s.gran === "year" ? "year" : s.gran}`;
+        $(`${kind}TblTitle`).textContent = `${kind === "areas" ? "Area" : K.One} sales by ${s.gran === "year" ? "year" : s.gran}`;
 
         const ranked = chosen.map(it => ({ it, v: Data.visSum(it, vis, "ms") })).sort((a, b) => b.v - a.v);
         const cols = ranked.slice(0, COLS_MAX), rest = ranked.length - cols.length;
@@ -180,7 +189,7 @@
     }
     function setView(v) {
         st.view = v;
-        ["overview", "products", "customers"].forEach(k => $("v-" + k).classList.toggle("hidden", k !== v));
+        VIEWS.forEach(k => $("v-" + k).classList.toggle("hidden", k !== v));
         document.querySelectorAll("#viewBtns .pill").forEach(b => b.classList.toggle("on", b.dataset.view === v));
         try { history.replaceState(null, "", "#" + v); } catch { /* file:// */ }
         renderActive();
@@ -221,10 +230,13 @@
         if (!st.fys.size) D.fys.slice(-3).forEach(y => st.fys.add(y));
         computeVis(); buildFY();
 
-        ["products", "customers"].forEach(k => {
+        ["products", "customers", "areas"].forEach(k => {
             const ids = new Set(D[k].map(it => it.id));
             st[k].sel = new Set([...st[k].sel].filter(id => ids.has(id)));
-            if (!st[k].sel.size && D[k].length) st[k].sel.add(D[k].slice().sort((a, b) => b.sales - a.sales)[0].id);
+            if (!st[k].sel.size && D[k].length) {
+                if (k === "areas") D[k].forEach(it => st[k].sel.add(it.id));                    // few areas: start with all of them
+                else st[k].sel.add(D[k].slice().sort((a, b) => b.sales - a.sales)[0].id);
+            }
         });
         renderScope(); renderActive(); refreshLines();
     }
@@ -264,12 +276,13 @@
             const [k, kind] = b.dataset.exp.split("|"), fn = exporters[k];
             if (!fn || !Viz.download(fn(), k === "ov" ? "yoy_summary" : `${k}_deep_dive`, kind)) toast("Nothing to export yet.");
         }
-        else if ((b = t.closest(".top10 li[data-id]"))) openCustomer(b.dataset.id);
+        else if ((b = t.closest("#ovAreas li[data-id]"))) openItem("areas", b.dataset.id);
+        else if ((b = t.closest(".top10 li[data-id]"))) openItem("customers", b.dataset.id);
         else if (t.closest("#theme")) toggleTheme();
     });
     document.addEventListener("keydown", e => {
         const li = e.target.closest && e.target.closest(".top10 li[data-id]");
-        if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openCustomer(li.dataset.id); }
+        if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openItem(li.closest("#ovAreas") ? "areas" : "customers", li.dataset.id); }
     });
     document.addEventListener("change", e => {
         const cb = e.target.closest(".chk input");
@@ -284,10 +297,10 @@
         st[i.dataset.kind].q = i.value; renderExplorer(i.dataset.kind);
     });
 
-    function openCustomer(id) {
-        st.customers.sel = new Set([id]); st.customers.q = "";
-        const q = $("customersQ"); if (q) q.value = "";
-        setView("customers"); window.scrollTo({ top: 0 });
+    function openItem(kind, id) {
+        st[kind].sel = new Set([id]); st[kind].q = "";
+        const q = $(kind + "Q"); if (q) q.value = "";
+        setView(kind); window.scrollTo({ top: 0 });
     }
 
     /* ───────────── theme + shortcuts ───────────── */
@@ -295,7 +308,7 @@
     function toggleTheme() { applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); renderActive(); }
     document.addEventListener("keydown", e => {
         if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-        if (e.key === "1") setView("overview"); else if (e.key === "2") setView("products"); else if (e.key === "3") setView("customers");
+        if (e.key === "1") setView("overview"); else if (e.key === "2") setView("products"); else if (e.key === "3") setView("customers"); else if (e.key === "4") setView("areas");
         else if (e.key === "t" || e.key === "T") toggleTheme();
         else if (e.key === "/" && st.view !== "overview") { e.preventDefault(); $(st.view + "Q").focus(); }
     });
@@ -305,9 +318,10 @@
         try { const s = localStorage.getItem("sa-theme"); if (s === "dark" || s === "light") applyTheme(s); } catch { /* ignore */ }
         $("v-products").innerHTML = explorerHTML("products");
         $("v-customers").innerHTML = explorerHTML("customers");
+        $("v-areas").innerHTML = explorerHTML("areas");
         syncSegs();
         const h = location.hash.replace("#", "");
-        if (["products", "customers"].includes(h)) { st.view = h; ["overview", "products", "customers"].forEach(k => $("v-" + k).classList.toggle("hidden", k !== h)); document.querySelectorAll("#viewBtns .pill").forEach(b => b.classList.toggle("on", b.dataset.view === h)); }
+        if (["products", "customers", "areas"].includes(h)) { st.view = h; VIEWS.forEach(k => $("v-" + k).classList.toggle("hidden", k !== h)); document.querySelectorAll("#viewBtns .pill").forEach(b => b.classList.toggle("on", b.dataset.view === h)); }
         loadType();
     }
     init();

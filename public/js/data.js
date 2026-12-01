@@ -66,18 +66,18 @@ window.Data = (() => {
     /** the saved (baseline) data from the API, before calendars are derived */
     async function fetchRaw(type) {
         const f = TYPE_FILTER[type];
-        const [p, c] = await Promise.all([get("/analytics/series", { ...f, by: "product" }), get("/analytics/series", { ...f, by: "customer" })]);
-        const ends = [p.months, c.months].filter(m => m.length);
+        const [p, c, a] = await Promise.all([get("/analytics/series", { ...f, by: "product" }), get("/analytics/series", { ...f, by: "customer" }), get("/analytics/series", { ...f, by: "area" })]);
+        const ends = [p.months, c.months, a.months].filter(m => m.length);
         const U = ends.length ? span(Math.min(...ends.map(m => mi(m[0]))), Math.max(...ends.map(m => mi(m[m.length - 1])))) : [];
-        return { months: U, products: fromSeries(p, U), customers: fromSeries(c, U), skipped: Math.max(p.skipped || 0, c.skipped || 0) };
+        return { months: U, products: fromSeries(p, U), customers: fromSeries(c, U), areas: fromSeries(a, U), skipped: Math.max(p.skipped || 0, c.skipped || 0, a.skipped || 0) };
     }
 
     /** add new rows (already resolved to ids) on top of `raw` — or on top of nothing for "new data only" */
     function mergeRows(raw, rows) {
-        const base = raw || { months: [], products: [], customers: [] };
+        const base = raw || { months: [], products: [], customers: [], areas: [] };
         const keys = rows.map(r => r.y * 12 + r.m - 1);
         const los = [...keys, ...(base.months.length ? [mi(base.months[0])] : [])], his = [...keys, ...(base.months.length ? [mi(base.months[base.months.length - 1])] : [])];
-        if (!los.length) return { months: [], products: [], customers: [] };
+        if (!los.length) return { months: [], products: [], customers: [], areas: [] };
         const lo = Math.min(...los), hi = Math.max(...his), U = span(lo, hi), n = U.length;
         const off = base.months.length ? mi(base.months[0]) - lo : 0;
         const grow = items => new Map(items.map(it => {
@@ -85,16 +85,16 @@ window.Data = (() => {
             it.ms.forEach((v, i) => { ms[i + off] = v; }); it.mq.forEach((v, i) => { mq[i + off] = v; });
             return [it.id, { ...it, ms, mq }];
         }));
-        const P = grow(base.products), C = grow(base.customers);
+        const P = grow(base.products), C = grow(base.customers), A = grow(base.areas || []);
         const add = (map, id, name, i, amt, qty) => {
             id = String(id);
             let it = map.get(id);
             if (!it) { it = { id, name, sort: name.toLowerCase(), ms: new Array(n).fill(0), mq: new Array(n).fill(0), isNew: true }; map.set(id, it); }
             it.ms[i] += amt; it.mq[i] += qty;
         };
-        for (const r of rows) { const i = r.y * 12 + r.m - 1 - lo; add(P, r.pid, r.pname, i, r.amt, r.qty); add(C, r.cid, r.cname, i, r.amt, r.qty); }
+        for (const r of rows) { const i = r.y * 12 + r.m - 1 - lo; add(P, r.pid, r.pname, i, r.amt, r.qty); add(C, r.cid, r.cname, i, r.amt, r.qty); add(A, r.area || "Others", r.area || "Others", i, r.amt, r.qty); }
         const fin = map => [...map.values()].map(it => ({ ...it, sales: it.ms.reduce((a, b) => a + b, 0), qty: it.mq.reduce((a, b) => a + b, 0) }));
-        return { months: U, products: fin(P), customers: fin(C) };
+        return { months: U, products: fin(P), customers: fin(C), areas: fin(A) };
     }
 
     function finish(raw) {
@@ -103,11 +103,11 @@ window.Data = (() => {
             return { i, k, y, m, fy, fq: Math.floor(((m + 8) % 12) / 3) + 1, cq: Math.ceil(m / 3) };
         });
         const cmp = (a, b) => a.sort.localeCompare(b.sort, undefined, { numeric: true });
-        const products = raw.products.slice().sort(cmp), customers = raw.customers.slice().sort(cmp);
+        const products = raw.products.slice().sort(cmp), customers = raw.customers.slice().sort(cmp), areas = (raw.areas || []).slice().sort(cmp);
         // only financial years that actually contain sales are offered (a year with no data is not listed)
         const active = new Set();
         cal.forEach(m => { if (products.some(x => x.ms[m.i] !== 0 || x.mq[m.i] !== 0)) active.add(m.fy); });
-        return { cal, fys: [...active].sort((a, b) => a - b), products, customers, skipped: raw.skipped || 0 };
+        return { cal, fys: [...active].sort((a, b) => a - b), products, customers, areas, skipped: raw.skipped || 0 };
     }
 
     /* ---------- preview mode: { rows, mode: "merged" | "new" } ---------- */

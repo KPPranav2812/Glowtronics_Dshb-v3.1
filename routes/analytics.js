@@ -271,16 +271,17 @@ router.get("/transactions", asyncHandler(async (req, res) => {
    ------------------------------------------------------------ */
 const seriesCache = new Map();
 router.get("/series", asyncHandler(async (req, res) => {
-    const isP = req.query.by !== "customer";
+    const by = req.query.by === "customer" ? "customer" : req.query.by === "area" ? "area" : "product";
     const q = { ...req.query }; delete q.by;
-    const ck = (isP ? "p" : "c") + JSON.stringify(q), hit = seriesCache.get(ck);
+    const ck = by + JSON.stringify(q), hit = seriesCache.get(ck);
+    const area = { $ifNull: ["$sales_area", "Unknown"] };
     if (hit && Date.now() - hit.t < 60000) return sendSuccess(res, hit.data);
 
     const rows = await col().aggregate([
         { $match: buildMatch(q) },
         { $group: {
-            _id: { id: isP ? "$item_id" : "$customer_id", ...MONTH },
-            name: { $first: isP ? "$product_name" : "$customer_name" },
+            _id: { id: by === "product" ? "$item_id" : by === "customer" ? "$customer_id" : area, ...MONTH },
+            name: { $first: by === "product" ? "$product_name" : by === "customer" ? "$customer_name" : area },
             sales: { $sum: "$amount" }, qty: { $sum: QTY }
         } }
     ], { allowDiskUse: true }).toArray();
@@ -293,13 +294,13 @@ router.get("/series", asyncHandler(async (req, res) => {
     });
     const months = ok.length ? monthSpan(ok.map(r => [r._id.y, r._id.m])) : [];
     const lo = months.length ? +months[0].slice(0, 4) * 12 + (+months[0].slice(5) - 1) : 0;
-    const by = new Map();
+    const byId = new Map();
     for (const r of ok) {
-        let e = by.get(r._id.id);
-        if (!e) { e = { id: r._id.id, name: r.name || `#${r._id.id}`, s: [] }; by.set(r._id.id, e); }
+        let e = byId.get(r._id.id);
+        if (!e) { e = { id: r._id.id, name: r.name || `#${r._id.id}`, s: [] }; byId.set(r._id.id, e); }
         e.s.push([r._id.y * 12 + r._id.m - 1 - lo, r2(r.sales), r2(r.qty)]);
     }
-    const data = { months, items: [...by.values()], skipped };
+    const data = { months, items: [...byId.values()], skipped };
     seriesCache.set(ck, { t: Date.now(), data });
     sendSuccess(res, data);
 }));

@@ -48,6 +48,7 @@
         <button class="pill on" data-view="overview">Overview</button>
         <button class="pill" data-view="products">Products</button>
         <button class="pill" data-view="customers">Customers</button>
+        <button class="pill" data-view="areas">Sales area</button>
       </div>
     </div>
 
@@ -86,6 +87,12 @@
       </div>
 
       <article class="card">
+        <div class="card-h"><h3>Sales by area (INR Lakhs)</h3></div>
+        <ol class="top10" id="ovAreas"></ol>
+        <p class="hint">Click an area to open it in the Sales area view.</p>
+      </article>
+
+      <article class="card">
         <div class="card-h">
           <h3>Year-over-year summary</h3>
           <div class="exp"><button class="link" data-exp="ov|csv">CSV</button><button class="link" data-exp="ov|xls">Excel</button></div>
@@ -97,10 +104,11 @@
     <!-- ───────────── PRODUCTS / CUSTOMERS (built by app.js) ───────────── -->
     <section id="v-products" class="view hidden"></section>
     <section id="v-customers" class="view hidden"></section>
+    <section id="v-areas" class="view hidden"></section>
 
     <footer class="foot">
       YoY growth compares each period with the same period of the previous year, using the complete data.
-      Shortcuts: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> views · <kbd>T</kbd> theme · <kbd>/</kbd> search
+      Shortcuts: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> views · <kbd>T</kbd> theme · <kbd>/</kbd> search
     </footer>
   </main>
 </div>
